@@ -17,6 +17,16 @@ For the personal motivation and longer-term goals, read
 [Why I built the Nora Harness](https://nora-intelligence-system.com/motivation/).
 The page distinguishes implemented behavior from the broader design.
 
+## 30-second introduction
+
+[![Nora SuperIntelligence Lab: retrieval, source-attributed answers, and human review.](media/nora-introduction/poster.gif)](media/nora-introduction/introduction.mp4)
+
+[Watch the MP4](media/nora-introduction/introduction.mp4) · [Local HTML player and credits](media/nora-introduction/README.md)
+
+The Atlas example is illustrative. Music: “Tech Live” by Kevin MacLeod,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); trimmed, normalized,
+and faded in and out.
+
 ## The architecture
 
 The overview describes the accepted design. [Setup](docs/setup/README.md),

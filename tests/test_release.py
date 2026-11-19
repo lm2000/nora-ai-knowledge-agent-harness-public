@@ -73,3 +73,20 @@ def test_allowlisted_gif_is_preserved_as_binary(source):
     (source / "preview.gif").write_bytes(b"not a GIF")
     with pytest.raises(ValueError, match="Invalid GIF"):
         release.sources(source)
+
+
+@pytest.mark.parametrize("valid", [True, False])
+def test_introduction_mp4_is_binary_and_requires_file_signature(source, valid):
+    name = "media/nora-introduction/introduction.mp4"
+    path = source / name
+    path.parent.mkdir(parents=True)
+    raw = b"\x00\x00\x00\x18ftypisom\xff\xfe" if valid else b"not-an-mp4"
+    path.write_bytes(raw)
+    manifest = json.loads((source / "release-manifest.json").read_text())
+    manifest["files"].append(name)
+    (source / "release-manifest.json").write_text(json.dumps(manifest))
+    if valid:
+        assert release.sources(source)[name] == raw
+    else:
+        with pytest.raises(ValueError, match="Invalid introduction MP4"):
+            release.sources(source)

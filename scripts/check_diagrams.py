@@ -63,7 +63,11 @@ def check(root=ROOT):
             errors.append(f"{preview}: empty GIF dimensions")
     if len(listed) != len(set(listed)):
         errors.append("Duplicate diagram source or preview")
-    assets = {name for name in supporting if name.endswith((".html", ".gif"))}
+    assets = {
+        name
+        for name in supporting
+        if name.endswith((".html", ".gif")) and name not in manifest.get("video_assets", [])
+    }
     if set(listed) != assets:
         errors.append("HTML/GIF assets differ from diagram_pairs inventory")
     return errors, actual

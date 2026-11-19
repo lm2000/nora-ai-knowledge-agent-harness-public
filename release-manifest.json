@@ -204,6 +204,10 @@
     "docs/architecture/diagrams/model-routing.html",
     "docs/architecture/diagrams/model-routing.gif",
     "docs/architecture/diagrams/judge-registry.html",
-    "docs/architecture/diagrams/judge-registry.gif"
+    "docs/architecture/diagrams/judge-registry.gif",
+    "media/nora-introduction/introduction.mp4",
+    "media/nora-introduction/introduction.html",
+    "media/nora-introduction/poster.gif",
+    "media/nora-introduction/README.md"
   ]
 }

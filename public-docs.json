@@ -54,7 +54,8 @@
     "docs/workflows/ingestion/knowledge-base-update-checklist.md",
     "docs/workflows/README.md",
     "docs/workflows/artifact-review/README.md",
-    "docs/DESIGN.md"
+    "docs/DESIGN.md",
+    "media/nora-introduction/README.md"
   ],
   "excluded_documents": [
     "operations/README.md",
@@ -99,7 +100,10 @@
     "docs/architecture/diagrams/model-routing.html",
     "docs/architecture/diagrams/model-routing.gif",
     "docs/architecture/diagrams/judge-registry.html",
-    "docs/architecture/diagrams/judge-registry.gif"
+    "docs/architecture/diagrams/judge-registry.gif",
+    "media/nora-introduction/introduction.mp4",
+    "media/nora-introduction/introduction.html",
+    "media/nora-introduction/poster.gif"
   ],
   "mermaid_blocks": {},
   "diagram_pairs": [
@@ -167,5 +171,10 @@
       "source": "docs/architecture/diagrams/judge-registry.html",
       "preview": "docs/architecture/diagrams/judge-registry.gif"
     }
+  ],
+  "video_assets": [
+    "media/nora-introduction/introduction.mp4",
+    "media/nora-introduction/introduction.html",
+    "media/nora-introduction/poster.gif"
   ]
 }

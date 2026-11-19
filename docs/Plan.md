@@ -143,3 +143,11 @@ broad immutable snapshot is still being processed with checkpoint reuse.
 Temporary capacity changes preserve the embedding representation and one
 activation writer. Daily scheduling and public publication remain separate
 steps. Private operations own resource limits, run receipts and current state.
+
+## Lab introduction film
+
+Added the owner-approved 30-second introduction in `media/nora-introduction/`
+with an MP4, self-contained HTML player, poster, description, provenance, and
+CC BY 4.0 music attribution. The Atlas example is illustrative. The README
+links the film; release and documentation inventories include its media.
+Publication does not change runtime or corpus state.

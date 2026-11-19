@@ -64,6 +64,12 @@ def sources(root: Path) -> dict[str, bytes]:
                 raise ValueError("Invalid GIF preview in: " + name)
             result[name] = raw
             continue
+        # This explicit media asset is binary; all text inputs remain scanned.
+        if name == "media/nora-introduction/introduction.mp4":
+            if len(raw) < 12 or raw[4:8] != b"ftyp":
+                raise ValueError("Invalid introduction MP4: " + name)
+            result[name] = raw
+            continue
         text = raw.decode("utf-8")
         if PRIVATE_KEY.search(text) or HOME_PATH.search(text) or TOKEN.search(text):
             raise ValueError("Private path or credential marker in: " + name)
