@@ -15,6 +15,7 @@ original scope.
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Atlas offline replay](#atlas-offline-replay) | Clean public checkout, two saved reviews and a revised briefing |
 | 2026-10-29 | [Duplicate documentation cleanup](#duplicate-documentation-cleanup--2026-10-29) | Full contributor checks pass in the source checkout; source-path compatibility preserved |
 | 2026-10-29 | [Ingestion reliability repair](#ingestion-reliability-repair--2026-10-29) | Collision/failure regressions and host CLI handoff; synthetic local checks, no live update |
 | 2026-10-29 | [Coordination indentation repair](#coordination-indentation-repair--2026-10-29) | Restored test collection; full configured pytest suite completed |
@@ -33,6 +34,16 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Atlas offline replay
+
+On 2026-12-01, the [Atlas replay](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/1f44e9accce179f1b9a812489fff0c61410b871b/docs/workflows/artifact-review/README.md#local-example) ran from a clean checkout of public commit `1f44e9a` in a fresh Python 3.12 virtual environment. From the repository root, `nora review-example --output .private/atlas-review-cycle` replayed two saved reviews.
+
+The generated `summary.json` reported `synthetic_cycle_complete`, accepted finding `F1`, and advanced `atlas-v1` to `atlas-v2` with zero model calls. The revised briefing in `revision/artifact.json` added the rollback rehearsal:
+
+> Atlas release requires a passing payment-service load test and a completed rollback rehearsal.
+
+The delivery decision was `requires_owner_review`. This run verified the saved-review workflow and the resulting text. It did not measure model quality.
 
 ## Duplicate documentation cleanup — 2026-10-29
 
