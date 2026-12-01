@@ -12,6 +12,7 @@ Choose a check by the behavior you want to verify. Each entry records its own da
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Rollback, integrity and assembly conflicts](#rollback-integrity-and-assembly-conflicts) | Local activation history, Qdrant payload and document checks, duplicate and conflicting inputs |
 | 2026-12-01 | [Assembly, import and activation](#assembly-import-and-activation) | Base retention, simulated Qdrant connection failure and rejected local activations |
 | 2026-12-01 | [Conversion failure](#conversion-failure) | Diagnostic manifest and preservation of the active local release |
 | 2026-12-01 | [Four standalone Reproduce routes](#four-standalone-reproduce-routes) | Fresh public clone and Python environment for each route |
@@ -38,6 +39,31 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Rollback, integrity and assembly conflicts
+
+Seven local fixture cases passed on 2026-12-01 at public commit [`44ebdea`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/44ebdea889ee6fc3169fbc91fd7275ea13cda76a).
+
+| Operation | Fixture change | Observed result |
+| --- | --- | --- |
+| Local rollback | Activate release A, then B, then call `rollback()`. | The active local release path returned to A using activation history. For a deployed Retrieval with a literal release-directory pin, follow the [activation checklist](../workflows/ingestion/knowledge-base-update-checklist.md#4-activate-retrieval) with the previous verified release, then search and read a known passage. |
+| Qdrant verification | Change the text payload of one existing point after import. | Bundle verification raised a metadata error. |
+| Document read | Change the prepared file and read using its original content hash. | The local document store raised a checksum error. |
+| Exact duplicate | Assemble a copy of the base as the delta. | One document retained, one duplicate reported, zero chunks added. Rows and vectors matched the base. |
+| Conflicting identities (three cases) | Reuse a point ID for a different chunk, change the chunk inventory for the same document, or change the vector for a shared chunk. | Each case raised an error, left both inputs unchanged and created no merged output directory. |
+
+From the pinned checkout with development dependencies installed, run:
+
+```bash
+python -m pytest -q \
+  tests/test_jobs.py::test_rollback_uses_activation_history \
+  tests/test_data.py::test_verification_detects_payload_tampering \
+  tests/test_data.py::test_document_store_checks_hash_and_path \
+  tests/test_assembly.py::test_identical_document_is_retained_once \
+  tests/test_assembly.py::test_conflicting_shared_identity_is_rejected_without_output
+```
+
+Expected result: `7 passed`. The [earlier assembly and import checks](#assembly-import-and-activation) cover adding a new document and losing the Qdrant connection during an update.
 
 ## Assembly, import and activation
 
