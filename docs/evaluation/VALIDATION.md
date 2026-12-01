@@ -12,6 +12,7 @@ Choose a check by the behavior you want to verify. Each entry records its own da
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Four standalone Reproduce routes](#four-standalone-reproduce-routes) | Fresh public clone and Python environment for each route |
 | 2026-12-01 | [Provider failure before and after output](#provider-failure-before-and-after-output) | Application selector with two deterministic model doubles |
 | 2026-12-01 | [Owner decisions and review identity](#owner-decisions-are-bound-to-one-review) | Same draft, different review response |
 | 2026-12-01 | [Clean-checkout browser acceptance](#clean-checkout-browser-acceptance) | Conversation continuity in Chrome with synthetic services |
@@ -35,6 +36,17 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Four standalone Reproduce routes
+
+On 2026-12-01 all four command sequences from the [published Reproduce guide](https://github.com/lm2000/nora-intelligence-system-online/blob/2c20329cda7335166e0eda311ecf6858c74880dc/src/content/reproduce.md) exited successfully on macOS. Each route started in a separate empty directory, cloned the public repository, checked out the guide’s revision and created a fresh Python 3.12.16 virtual environment. Package downloads could use host caches. The UI install used pnpm 12.8.1.
+
+| Route | Public checkout | Observed result |
+| --- | --- | --- |
+| Atlas offline replay | [`1f44e9a`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/1f44e9accce179f1b9a812489fff0c61410b871b) | `synthetic_cycle_complete`, finding F1 accepted, atlas-v1 → atlas-v2, zero model calls, `requires_owner_review`. |
+| Source checks | [`7ea9e49`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/7ea9e4915f4e1ad446aeaf077ccbbbfc1aa2d053) | `make validate` passed. Python reported 332 passed, 8 skipped, 3 warnings and 11 passed subtests. Five UI tests, TypeScript, production UI build, 572 local links/assets/anchors, 16 diagram pairs and the 203-file release check passed. |
+| Retrieval smoke | [`7ea9e49`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/7ea9e4915f4e1ad446aeaf077ccbbbfc1aa2d053) | Real BGE, embedded Qdrant and loopback MCP returned the expected document at rank 1 for atlas-release, atlas-events and cedar-support. Three indexed documents, three queries, `pass: true`. No answer model ran. |
+| Browser acceptance | [`d5106e6`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/d5106e62b7d97847e1a2296e1ea5f9b3c485e922) | Playwright 1.64.0 installed Chromium. All 10 acceptance checks passed with synthetic services. Reload restored the same conversation ID and a separate topic received a different ID. |
 
 ## Provider failure before and after output
 
