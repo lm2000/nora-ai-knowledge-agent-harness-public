@@ -15,6 +15,7 @@ original scope.
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Clean-checkout retrieval smoke test](#clean-checkout-retrieval-smoke-test) | Three labeled queries through real BGE, embedded Qdrant and loopback MCP |
 | 2026-12-01 | [Atlas offline replay](#atlas-offline-replay) | Clean public checkout, two saved reviews and a revised briefing |
 | 2026-10-29 | [Duplicate documentation cleanup](#duplicate-documentation-cleanup--2026-10-29) | Full contributor checks pass in the source checkout; source-path compatibility preserved |
 | 2026-10-29 | [Ingestion reliability repair](#ingestion-reliability-repair--2026-10-29) | Collision/failure regressions and host CLI handoff; synthetic local checks, no live update |
@@ -34,6 +35,19 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Clean-checkout retrieval smoke test
+
+On 2026-12-01, the [retrieval smoke test](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/7ea9e4915f4e1ad446aeaf077ccbbbfc1aa2d053/scripts/synthetic_smoke.py) passed in a clean public checkout of `7ea9e49` with a fresh Python 3.12 environment. From the repository root, after installing the locked server and embedding dependencies, we ran:
+
+```bash
+nora cache-model
+python scripts/synthetic_smoke.py --model-path .runtime/models/bge
+```
+
+The test used the pinned BAAI/bge-base-en-v1.5 encoder, embedded Qdrant and a loopback MCP server. The index verified three documents, three chunks and three points. For each labeled query (`atlas-release`, `atlas-events`, `cedar-support`), the expected document ranked first. The direct reads also passed their text-length and continuation-offset checks.
+
+The JSON reported `retrieval.count: 3`, `hit1: 1.0`, `hit5: 1.0`, `mrr5: 1.0` and top-level `pass: true`. These scores describe retrieval on this three-question fixture. The test made no answer-model calls.
 
 ## Atlas offline replay
 
