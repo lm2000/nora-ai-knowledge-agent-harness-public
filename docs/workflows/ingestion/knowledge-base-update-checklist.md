@@ -4,6 +4,17 @@
 
 Update knowledge deliberately, outside conversations. **Example:** add one revised project decision while keeping the existing corpus, then verify an answer about that decision.
 
+## Which revision can Retrieval use?
+
+Suppose the Atlas release checklist says the load test is pending in revision A and passed in revision B. Both revisions require a rollback rehearsal. To establish which evidence can support an answer, start with the observation you have.
+
+| Observation | What it establishes | What to check next |
+| --- | --- | --- |
+| Retrieval responds while an update is pending. | The service is reachable. The active release still needs to be identified. | Read back the running release and collection. Reconcile the pending run and writer claim using the installation’s private operating guide before starting another run. |
+| The candidate for B has a completed `job-import.json`. | The import job finished for the candidate collection. | Compare its identities and counts with the manifest, then check which release and collection Retrieval actually uses. |
+| Running Retrieval resolves to the intended release and collection for B. | The service has selected the candidate. | Search for the changed load-test result and read the returned document. Check its source revision, especially if assembly retained A. |
+| The returned passage confirms the load test passed in B. | The revised evidence is available to the answer workflow. | Ask “What still blocks the Atlas release?” The expected answer for B identifies the rollback rehearsal as the remaining blocker. Complete the acceptance checks in step 5. |
+
 ## Select the activation procedure
 
 Use the dated [deployment record](../../setup/private-deployment/STATUS.md#configuration-reference--2026-10-21) and the installation's private operating guide to select local-pin or GCS-pointer activation. Verify the effective release, collection, Compose files and backups before a run. Steps below show the local-pin procedure; the [GCS reference](README.md#gcs-publication-reference) owns pointer activation.
