@@ -8,13 +8,11 @@ material. Each dated section states what its checks establish.
 
 ## Validation index
 
-Start with the record for the boundary you need. The latest recorded
-documentation checks are from October 25; they do not replace application or
-live-service evidence. Historical paragraphs and counts below retain their
-original scope.
+Choose a check by the behavior you want to verify. Each entry records its own date, environment and scope.
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Provider failure before and after output](#provider-failure-before-and-after-output) | Application selector with two deterministic model doubles |
 | 2026-12-01 | [Owner decisions and review identity](#owner-decisions-are-bound-to-one-review) | Same draft, different review response |
 | 2026-12-01 | [Clean-checkout browser acceptance](#clean-checkout-browser-acceptance) | Conversation continuity in Chrome with synthetic services |
 | 2026-12-01 | [Clean-checkout retrieval smoke test](#clean-checkout-retrieval-smoke-test) | Three labeled queries through real BGE, embedded Qdrant and loopback MCP |
@@ -37,6 +35,18 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Provider failure before and after output
+
+On 2026-12-01 both [selector tests](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/tests/test_selector.py) passed in a clean checkout of `d5106e6`. When the first model failed before returning output, the caller received `from-strong`. Each model was invoked once. When the first model failed after streaming one chunk, the caller received `from-cheap-1` followed by a `RuntimeError`. The second model received zero calls.
+
+From the repository root with development dependencies installed, run:
+
+```bash
+python -m pytest -q tests/test_selector.py::test_fallback_before_output_uses_strong_model tests/test_selector.py::test_partial_stream_failure_does_not_fallback
+```
+
+Expected output: `2 passed`. The tests inject failures into local model doubles. Live provider availability and gateway retries are outside their scope.
 
 ## Owner decisions are bound to one review
 

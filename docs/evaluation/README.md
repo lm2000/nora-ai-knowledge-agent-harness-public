@@ -13,6 +13,11 @@ prerequisite.
 
 | Work | Result | Scope |
 | --- | --- | --- |
+| [Selector failure](VALIDATION.md#provider-failure-before-and-after-output) | Fallback before output, error after one chunk | Two model doubles |
+| [Owner decisions](VALIDATION.md#owner-decisions-are-bound-to-one-review) | Cross-review decisions rejected | Two saved reviews |
+| [Browser acceptance](VALIDATION.md#clean-checkout-browser-acceptance) | Conversation restored after reload | Chrome with synthetic services |
+| [Retrieval smoke](VALIDATION.md#clean-checkout-retrieval-smoke-test) | Three expected documents at rank 1 | Real BGE on three fixtures |
+| [Atlas replay](VALIDATION.md#atlas-offline-replay) | Revised briefing requires owner review | Offline saved responses |
 | [Documentation review — 2026-10-25](VALIDATION.md#architect-and-technical-writer-follow-up--2026-10-25) | Recorded link, diagram and release-manifest checks | Documentation-only; no new application behavior or deployment |
 | [Shared-source validation](VALIDATION.md#checked-locally) | Local contracts, UI build and real BGE/MCP smoke pass | Synthetic data; model double for agent tests; three real-embedding questions |
 | [Embedding comparison](embeddings/README.md) | BGE encoded this CPU workload faster and used less memory than Qwen | Historical: 17 excerpts and three provisional queries |
