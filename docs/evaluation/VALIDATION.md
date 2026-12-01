@@ -12,6 +12,7 @@ Choose a check by the behavior you want to verify. Each entry records its own da
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Assembly, import and activation](#assembly-import-and-activation) | Base retention, simulated Qdrant connection failure and rejected local activations |
 | 2026-12-01 | [Conversion failure](#conversion-failure) | Diagnostic manifest and preservation of the active local release |
 | 2026-12-01 | [Four standalone Reproduce routes](#four-standalone-reproduce-routes) | Fresh public clone and Python environment for each route |
 | 2026-12-01 | [Provider failure before and after output](#provider-failure-before-and-after-output) | Application selector with two deterministic model doubles |
@@ -37,6 +38,25 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Assembly, import and activation
+
+On 2026-12-01, three local fixture tests passed at public commit [`a138258`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/a138258ed340a34ba4de4aaae1b5473315e76eed).
+
+- **Assembly.** The merged bundle retained Atlas (`a.md`) and added Borealis (`b.md`). The test compared document bytes, chunk rows and vectors, and verified that both input inventories were unchanged. The report recorded two documents in total, one added, zero chunks encoded and no activation.
+- **Import failure.** A second update raised `Qdrant unavailable` when the test replaced the connection function with one that throws. The first release remained active. This checks the release selection after a connection failure. Recovery from a partially written import is a separate scenario.
+- **Activation prerequisites.** Activation rejected a release directory missing its import/verify record. With an empty import record and coverage lacking a Qdrant collection name, activation also raised an error.
+
+From the pinned checkout with development dependencies installed, run:
+
+```bash
+python -m pytest -q \
+  tests/test_assembly.py::test_preserves_base_and_appends_delta_without_changing_inputs \
+  tests/test_jobs.py::test_failed_import_leaves_active_release_unchanged \
+  tests/test_jobs.py::test_activate_requires_import_and_collection
+```
+
+Expected result: `3 passed`. See the [deployment-specific activation modes](../workflows/ingestion/README.md#backups-and-activation) for how running Retrieval selects a verified release.
 
 ## Conversion failure
 
