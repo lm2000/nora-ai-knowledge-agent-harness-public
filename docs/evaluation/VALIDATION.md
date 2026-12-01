@@ -15,6 +15,7 @@ original scope.
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Clean-checkout browser acceptance](#clean-checkout-browser-acceptance) | Conversation continuity in Chrome with synthetic services |
 | 2026-12-01 | [Clean-checkout retrieval smoke test](#clean-checkout-retrieval-smoke-test) | Three labeled queries through real BGE, embedded Qdrant and loopback MCP |
 | 2026-12-01 | [Atlas offline replay](#atlas-offline-replay) | Clean public checkout, two saved reviews and a revised briefing |
 | 2026-10-29 | [Duplicate documentation cleanup](#duplicate-documentation-cleanup--2026-10-29) | Full contributor checks pass in the source checkout; source-path compatibility preserved |
@@ -35,6 +36,16 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Clean-checkout browser acceptance
+
+On 2026-12-01, all ten [browser acceptance checks](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/scripts/ui_acceptance.py#L247) passed with zero failures in a clean public checkout of `d5106e6`. The runner built the UI, used Playwright 1.64.0 with installed Chrome, and started a local assistant with synthetic retrieval, a model double and an in-memory checkpointer.
+
+The browser sent “My topic is cedar” followed by “What was my topic?”. After reload, the last reply still contained `cedar; questions=2` and the conversation ID matched. Starting a maple conversation produced a different ID. Restoring the original ID and reloading brought back the cedar reply. Other checks covered the single-assistant interface, history by UUID, retired routes, browser errors, mobile layout and the unavailable-service state. The backend stayed running during the history restoration checks; PostgreSQL restart durability is a separate test.
+
+To repeat the run, follow the [browser setup at the tested revision](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/docs/setup/README.md#browser-acceptance-with-synthetic-services). From the repository root run `python scripts/ui_acceptance.py`; inspect the passed and failed lists in the generated `.verification/ui-acceptance-*/ui-acceptance-result.json`.
+
+The separate [release-pin regression](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/tests/test_jobs.py#L452) also passed both parameterized cases at this revision. After activating B, a read pinned to A succeeded while A was available and returned an MCP tool error when A was unavailable, even though B contained the same document ID.
 
 ## Clean-checkout retrieval smoke test
 

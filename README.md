@@ -97,7 +97,7 @@ The regression test searches release A, activates release B, then reads with
 the original pin. The read succeeds while A is available and returns an MCP
 tool error when A is unavailable. Both releases contain the same document ID,
 so a successful read would otherwise hide the fallback. An unpinned read still
-succeeds against B. [Regression test](tests/test_jobs.py#L452)
+succeeds against B. [Search/read regression test at the verified revision](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/tests/test_jobs.py#L452)
 
 ## Try the review example
 
