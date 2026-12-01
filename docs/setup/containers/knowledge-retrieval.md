@@ -31,7 +31,7 @@ The [MCP server](../../../src/nora/retrieval.py) serves streamable HTTP at `/mcp
 
 [Document stores](../../../src/nora/documents.py) share one read contract. Retrieval
 does not run ingestion or write conversation checkpoints. The [synthetic smoke
-test](../../scripts/synthetic_smoke.py) exercises real BGE, Qdrant and MCP together.
+test](../../../scripts/synthetic_smoke.py) exercises real BGE, Qdrant and MCP together.
 Per-client credentials and source-level authorization remain future work;
 [deployment status](../private-deployment/STATUS.md) owns the selected local/GCS
 installation and live checks.

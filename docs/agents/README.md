@@ -47,6 +47,15 @@ selection permits inspection; retrieved content and metadata establish the title
 and supported facts. Counts reset each turn. Excess requests return tool errors
 without executing retrieval.
 
+For example, a question asks for the SLA in the *Manual ingestion* guide.
+In the [budget regression at public commit `d5106e6`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/tests/test_services.py#L1869),
+automatic search finds a matching guide and automatic read opens its returned
+ID. Of two additional searches requested together by the model, one reaches
+Retrieval and the other returns a tool error. Repeating the question with the
+same conversation ID starts a fresh three-call budget. This test and the
+no-candidate test passed with synthetic dependencies; when no candidate is
+found, automatic search leaves two calls available.
+
 Four logical model calls bound a turn. A requested numeric word cap can use one
 no-tool repair within that allowance. The request-only `HumanMessage` named
 `nora_answer_repair` ends the repair model request, preserving the original

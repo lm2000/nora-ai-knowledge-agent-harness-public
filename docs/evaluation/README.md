@@ -22,6 +22,16 @@ prerequisite.
 | [Routing contracts](../setup/model-routing.md) | Sync/async, tool, stream and failure behavior pass | Deterministic doubles; no quality or spending result |
 | [Multi-turn plan](Multi-turn%20Evaluation.md) | Scenarios and component criteria defined | Representative dataset, answer judging and aggregation remain open |
 
+### Reading the retrieval scores
+
+| Run | What counted as a hit | Result |
+| --- | --- | --- |
+| [Public smoke test](VALIDATION.md#clean-checkout-retrieval-smoke-test), three fictional documents | Expected document ranked first | Hit@1: 3/3 |
+| [Fixed pilot](targeted-research-pilot/improvement/README.md), 91 documents and six development questions | Expected document appeared in the first five after dense + BM25 fusion | Hit@5: 5/6 (Hit@1: 4/6) |
+| [Private live repeat](regression/README.md#current-baseline), six questions originating in the pilot | Expected document appeared in the first five on the full corpus | Hit@5: 1/6 (Hit@1: 1/6) |
+
+The last two runs used different corpora and retrieval implementations; the full-corpus labels still need review. Only the pilot's own variant comparison held the questions, labels and corpus fixed. All three rows measure document rank.
+
 The [synthetic fixture](../../examples/queries.json) and [smoke script](../../scripts/synthetic_smoke.py) are public reproduction inputs. Private questions, source texts, provider outputs and raw operator receipts are preserved outside the distribution.
 
 The next quality task is to review expected documents alongside returned passages, preserve existing results and build a representative held-out set. Corpus size or a preprocessing edit alone does not diagnose a score change.

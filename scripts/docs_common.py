@@ -110,7 +110,7 @@ def heading_ids(text):
 def markdown_links(prose):
     # Inline links/images and reference definitions. Code fences are removed by callers.
     for match in re.finditer(
-        r'!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+["\'][^\n]*?["\'])?\)', prose
+        r'!?\[(?:[^\[\]\n]|\n(?![ \t]*\n))*\]\((<[^>]+>|[^\s)]+)(?:\s+["\'][^\n]*?["\'])?\)', prose
     ):
         yield match[1].strip("<>"), prose[: match.start()].count("\n") + 1
     for match in re.finditer(r"^ {0,3}\[[^\]]+\]:\s*(<[^>]+>|\S+)", prose, re.M):

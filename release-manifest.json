@@ -188,6 +188,7 @@
     "docs/architecture/diagrams/artifact-review-flow.gif",
     "docs/architecture/diagrams/harness-workflows.html",
     "docs/architecture/diagrams/harness-workflows.gif",
+    "tests/test_docs_links.py",
     "tests/test_evaluation_review.py",
     "examples/artifact-review/decisions.json",
     "examples/artifact-review/packet-v2.json",
