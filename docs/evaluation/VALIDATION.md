@@ -15,6 +15,7 @@ original scope.
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Owner decisions and review identity](#owner-decisions-are-bound-to-one-review) | Same draft, different review response |
 | 2026-12-01 | [Clean-checkout browser acceptance](#clean-checkout-browser-acceptance) | Conversation continuity in Chrome with synthetic services |
 | 2026-12-01 | [Clean-checkout retrieval smoke test](#clean-checkout-retrieval-smoke-test) | Three labeled queries through real BGE, embedded Qdrant and loopback MCP |
 | 2026-12-01 | [Atlas offline replay](#atlas-offline-replay) | Clean public checkout, two saved reviews and a revised briefing |
@@ -36,6 +37,16 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Owner decisions are bound to one review
+
+On 2026-12-01, two tests passed at public commit [`d5106e6`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/d5106e62b7d97847e1a2296e1ea5f9b3c485e922). The baseline recorded the fixture's owner decisions and supplied artifact versions. The [cross-review regression](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/d5106e62b7d97847e1a2296e1ea5f9b3c485e922/tests/test_evaluation_review.py#L260) kept the packet fixed and swapped two finding IDs in a second saved response. Replay accepted that response. Applying the original decisions to it raised `decision_review_mismatch` and left no revision directory.
+
+From the repository root in the development environment, run:
+
+```bash
+python -m pytest -q tests/test_evaluation_review.py::test_example_records_decisions_versions_and_unchanged_scores tests/test_evaluation_review.py::test_decisions_cannot_transfer_to_another_review_of_the_same_packet
+```
 
 ## Clean-checkout browser acceptance
 

@@ -116,6 +116,8 @@ It makes no model or external-service requests and has no automatic acceptance
 threshold or revision loop. Earlier external-provider and Harbor pilots in
 separate preparation projects do not establish live execution for this harness.
 
+The example author supplied both drafts. The reviewer flags the missing rollback rehearsal in v1; the text in `packet-v2.json` already includes it. The CLI records that supplied draft alongside the owner's decisions.
+
 Run commands from the repository root with a new output directory. For the
 complete two-version example:
 
@@ -158,6 +160,11 @@ Expected result: decisions, the supplied artifact and `revision_recorded`.
   `accept`, `reject`, `already_resolved` or `needs_input`. Files without the
   response hash are rejected; review the feedback before supplying that hash.
   Saved input hashes and feedback are checked against the original response.
+  For example, two reviews of the same Atlas draft share a `packet_sha256`.
+  If the second review swaps the IDs of two findings, its response has a different
+  `response_sha256`. Reusing the first review's decisions raises
+  `decision_review_mismatch` before a revision directory is created.
+  See the [verified regression](../../evaluation/VALIDATION.md#owner-decisions-are-bound-to-one-review).
 - **Revision:** accepted changes require changed content and a new version.
   Retaining the artifact requires no accepted changes. Sources, task, criteria
   and reviewer configuration remain fixed for this comparison. The command
