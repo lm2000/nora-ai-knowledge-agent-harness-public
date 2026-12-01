@@ -12,6 +12,7 @@ Choose a check by the behavior you want to verify. Each entry records its own da
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Conversion failure](#conversion-failure) | Diagnostic manifest and preservation of the active local release |
 | 2026-12-01 | [Four standalone Reproduce routes](#four-standalone-reproduce-routes) | Fresh public clone and Python environment for each route |
 | 2026-12-01 | [Provider failure before and after output](#provider-failure-before-and-after-output) | Application selector with two deterministic model doubles |
 | 2026-12-01 | [Owner decisions and review identity](#owner-decisions-are-bound-to-one-review) | Same draft, different review response |
@@ -36,6 +37,22 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Conversion failure
+
+On 2026-12-01, two local [ingestion tests at public commit `ad11ec4`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/blob/ad11ec43e8d9d6f7d750d6c7114b6738f718c772/tests/test_jobs.py#L133-L158) passed. The first supplied only an unreadable text file. Conversion raised an error and retained a failure report in the extraction directory’s `manifest.json`.
+
+The second published a local fixture release, added an unreadable file and retried the update. It raised `Conversion failed`. The active release path, history bytes and Qdrant collection names stayed the same, and only one prepared release directory existed. This check used temporary local data and test fixtures. It did not query a deployed service.
+
+From the pinned checkout with development dependencies installed, run:
+
+```bash
+python -m pytest -q \
+  tests/test_jobs.py::test_all_failed_conversion_retains_diagnostic_manifest \
+  tests/test_jobs.py::test_failed_conversion_preserves_active_release_and_index
+```
+
+Expected result: `2 passed`.
 
 ## Four standalone Reproduce routes
 
