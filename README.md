@@ -5,7 +5,9 @@ document collection. It bounds retrieval and model calls, stores conversation
 checkpoints in PostgreSQL, and runs ingestion separately from conversations.
 
 That separation lets a conversation keep its context while the corpus is updated
-independently. The fictional Atlas walkthrough shows a question about release
+independently. For large updates, the [ingestion workflow](docs/workflows/ingestion/README.md) can use a Databricks GPU to compute missing BGE embeddings.
+
+The fictional Atlas walkthrough shows a question about release
 blockers. A separate offline replay shows how reviewer feedback changes a draft
 briefing and leaves the delivery decision with a human.
 

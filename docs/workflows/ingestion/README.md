@@ -59,6 +59,10 @@ not import a collection or advance the active release.
 
 A vector file alone is not an imported index. Import independently verifies point identity/counts and the matching document manifest. Each stage validates its input artifacts. Interrupted-run recovery and concurrent writers remain unverified.
 
+### GPU embedding verification
+
+During one verified refresh, a single NVIDIA A10G on Databricks AIR computed missing BGE embeddings for 16,474 chunks. Embedding took 8.4 minutes of the 12.7-minute GPU job. The operator verified numerical agreement with the CPU reference and checked the returned bundle before publication.
+
 ## Add documents while retaining an existing bundle
 
 The Docker `scripts/knowledge-update` launcher creates a complete release from
