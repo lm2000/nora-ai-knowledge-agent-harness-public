@@ -12,6 +12,7 @@ Choose a check by the behavior you want to verify. Each entry records its own da
 
 | Record date | Read this record | Boundary |
 | --- | --- | --- |
+| 2026-12-01 | [Partial import and retry](#partial-import-and-retry) | Second-batch interruption, same-collection retry and local activation |
 | 2026-12-01 | [Rollback, integrity and assembly conflicts](#rollback-integrity-and-assembly-conflicts) | Local activation history, Qdrant payload and document checks, duplicate and conflicting inputs |
 | 2026-12-01 | [Assembly, import and activation](#assembly-import-and-activation) | Base retention, simulated Qdrant connection failure and rejected local activations |
 | 2026-12-01 | [Conversion failure](#conversion-failure) | Diagnostic manifest and preservation of the active local release |
@@ -39,6 +40,20 @@ For recorded running-service outcomes, use [deployment status](../setup/private-
 ![The workflows covered by the validation evidence below.](../architecture/diagrams/harness-workflows.gif)
 
 [Local browser version](../architecture/diagrams/harness-workflows.html)
+
+## Partial import and retry
+
+With release A active, embedded Qdrant accepted the first 128 points of a 129-point release B. The test raised an exception before the final one-point upsert reached Qdrant. B retained exactly the first 128 IDs and had no import receipt. Activation was rejected. Search and read through the local current pointer both returned “Atlas approval is pending.” from A.
+
+Retrying the same prepared bundle against the partial collection raised the existing-point-inventory error. All 128 IDs remained in place. The test then removed only its disposable, inactive B collection and imported the same bundle again. The importer recreated B and verified all 129 expected IDs. Retrieval still served A until explicit activation. After activation the same search and read returned “Atlas approval is complete.”
+
+Run from the repository root in the configured Python environment:
+
+```bash
+PYTHONPATH=src python -m pytest -q tests/test_jobs.py::test_partial_import_retry_and_activation
+```
+
+Expected result: one passing test. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. It exercises a known interruption before the second write. Transport timeouts with an unknown write outcome and live deployment recovery remain untested.
 
 ## Rollback, integrity and assembly conflicts
 
@@ -70,7 +85,7 @@ Expected result: `7 passed`. The [earlier assembly and import checks](#assembly-
 On 2026-12-01, three local fixture tests passed at public commit [`a138258`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/a138258ed340a34ba4de4aaae1b5473315e76eed).
 
 - **Assembly.** The merged bundle retained Atlas (`a.md`) and added Borealis (`b.md`). The test compared document bytes, chunk rows and vectors, and verified that both input inventories were unchanged. The report recorded two documents in total, one added, zero chunks encoded and no activation.
-- **Import failure.** A second update raised `Qdrant unavailable` when the test replaced the connection function with one that throws. The first release remained active. This checks the release selection after a connection failure. Recovery from a partially written import is a separate scenario.
+- **Import failure.** A second update raised `Qdrant unavailable` when the test replaced the connection function with one that throws. The first release remained active. This checks the release selection after a connection failure. The [partial-import test](#partial-import-and-retry) covers an interruption after one successful batch.
 - **Activation prerequisites.** Activation rejected a release directory missing its import/verify record. With an empty import record and coverage lacking a Qdrant collection name, activation also raised an error.
 
 From the pinned checkout with development dependencies installed, run:

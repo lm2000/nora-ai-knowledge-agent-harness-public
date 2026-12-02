@@ -176,7 +176,7 @@ The first checks conversion against a synthetic DOCX. The second builds and runs
 
 ## Incremental behavior still to complete
 
-Identical imports and additive assembly are supported. Replacement/deletion, interrupted-batch recovery and concurrent writers remain unverified. A changed point inventory needs a new collection without overwriting the running index. A full rebuild handles a complete desired dataset; it does not establish resumability or safe concurrent writes. See [deployment evidence](../../setup/private-deployment/STATUS.md) for dated live results.
+Identical imports and additive assembly are supported. A [local partial-import test](../../evaluation/VALIDATION.md#partial-import-and-retry) shows that a retry rejects an incomplete point inventory. Recreating the disposable inactive collection allowed a full import of the same bundle before explicit activation. Replacement/deletion of source documents and concurrent writers remain unverified. A changed point inventory needs a new collection without overwriting the running index. A full rebuild handles a complete desired dataset; it does not establish resumability or safe concurrent writes. See [deployment evidence](../../setup/private-deployment/STATUS.md) for dated live results.
 
 ## Optional source adapters
 
