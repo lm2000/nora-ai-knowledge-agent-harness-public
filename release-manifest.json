@@ -87,6 +87,7 @@
     "scripts/ui_acceptance.py",
     "scripts/verify_conversion_image.py",
     "scripts/verify_docker_acceptance.py",
+    "scripts/verify_http_retry.py",
     "scripts/verify_release_pin.py",
     "docs/setup/README.md",
     "docs/setup/beelink/README.md",

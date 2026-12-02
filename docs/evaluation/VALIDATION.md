@@ -59,6 +59,29 @@ A third case inserted an unrelated ID into the partial collection, bringing its 
 
 Expected result: three passing cases. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. The timeout is injected on either side of the final write. Network transport and live deployment recovery were outside this check. See the [operator decision table](../workflows/ingestion/README.md#retry-after-an-import-timeout).
 
+### Lost HTTP response after a completed upsert
+
+On 2026-12-01 a standalone Qdrant 1.19.1 process ran on macOS arm64 loopback with synthetic data, Python 3.12.14 and qdrant-client 1.19.0. A forwarding HTTP proxy observed completed responses for the 128-point and one-point upserts with `wait=true`. It closed the downstream socket after receiving the second completed response, before returning it to the importer. The client reported a remote protocol error. B contained exactly the 129 expected IDs and had no import receipt. Search and read returned A. A direct retry using the same bundle and collection verified 129 points and 129 documents, sampled three vectors, and wrote the receipt. Search and read still returned A, then returned the revised B passage after explicit local activation. This run covered one writer and a dropped response on loopback.
+
+From the repository root in the configured Harness Python environment, supply a local Qdrant 1.19.1 executable. The [check](../../scripts/verify_http_retry.py) starts its own loopback server and proxy with temporary storage and synthetic documents.
+
+```bash
+PYTHONPATH=src:tests python scripts/verify_http_retry.py --qdrant /path/to/qdrant
+```
+
+The JSON result records completed batches of 128 and 1, the client transport error, 129 verified points and the sequence of releases served: A after the disconnect, A after retry, B after activation. On macOS, append `--benchmark` to measure the operator command at 1,000 and 10,000 chunks. Each size emits three JSON records with trial number, elapsed seconds and peak client RSS in MiB. Timing and memory are observations with no pass threshold.
+
+### Inventory command cost
+
+The [documented inventory command](../workflows/ingestion/README.md#retry-after-an-import-timeout) ran on the same machine with one short synthetic document per chunk, deterministic 768-dimensional embeddings and a local HTTP collection. Both sizes reported zero missing and zero unexpected IDs.
+
+| Chunks | Bundle validation | Qdrant ID scan | Full command | Peak client RSS |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 0.047 s | 0.023 s | 0.41 s | 109.7 MiB |
+| 10,000 | 0.437 s | 0.041 s | 0.84 s | 185.2 MiB |
+
+Values are medians of three runs per size using fresh Python processes and warm filesystem caches. Bundle validation includes local documents, vectors, checksums and construction of the expected ID set. The scan includes client setup and scrolling IDs. Those two phases were timed independently after module import. Full-command wall time includes interpreter startup and imports. Peak RSS is for the full client process, measured with macOS `/usr/bin/time -lp`. Server memory and fixture creation are excluded. For this fixture, local validation accounted for most of the size-dependent increase. Larger bundles, longer documents and remote Qdrant connections need their own measurements.
+
 ## Rollback, integrity and assembly conflicts
 
 Seven local fixture cases passed on 2026-12-01 at public commit [`44ebdea`](https://github.com/lm2000/nora-ai-knowledge-agent-harness-public/commit/44ebdea889ee6fc3169fbc91fd7275ea13cda76a).

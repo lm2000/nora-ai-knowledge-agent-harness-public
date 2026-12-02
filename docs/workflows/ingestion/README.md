@@ -215,7 +215,7 @@ expected=129 stored=129 missing=1 unexpected=1
 
 In the third case the counts match but one stored ID belongs to a different inventory. Keep A active and reconcile the target collection and bundle before retrying. Even a complete ID match still requires the import/verify receipt before activation.
 
-After activation, search for the changed passage and read the returned document. The [local test and command](../../evaluation/VALIDATION.md#partial-import-and-retry) cover both outcomes.
+After activation, search for the changed passage and read the returned document. The [local test and command](../../evaluation/VALIDATION.md#partial-import-and-retry) cover the inventory outcomes. [Reproduce the lost HTTP response](../../evaluation/VALIDATION.md#lost-http-response-after-a-completed-upsert) against a standalone local Qdrant server.
 
 ## Incremental behavior still to complete
 
