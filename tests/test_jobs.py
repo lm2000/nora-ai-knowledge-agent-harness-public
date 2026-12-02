@@ -913,7 +913,10 @@ def test_publisher_gcs_client_rejects_missing_credential_file(tmp_path):
         _publisher_gcs_client(settings)
 
 
-def test_partial_import_retry_and_activation(tmp_path, encoder, qdrant, monkeypatch):
+@pytest.mark.parametrize("final_write_completed", [False, True], ids=["before-write", "lost-ack"])
+def test_partial_import_retry_and_activation(
+    tmp_path, encoder, qdrant, monkeypatch, final_write_completed
+):
     from nora.indexing import load_bundle, point_ids
 
     releases = tmp_path / "releases"
@@ -946,32 +949,38 @@ def test_partial_import_retry_and_activation(tmp_path, encoder, qdrant, monkeypa
     def fail_second_batch(collection, *, points, wait):
         batch_sizes.append(len(points))
         if len(batch_sizes) == 2:
-            raise RuntimeError("second upsert interrupted")
+            if final_write_completed:
+                upsert(collection, points=points, wait=wait)
+            raise TimeoutError("second upsert timed out")
         return upsert(collection, points=points, wait=wait)
 
     with monkeypatch.context() as patch:
         patch.setattr(qdrant, "upsert", fail_second_batch)
-        with pytest.raises(RuntimeError, match="second upsert interrupted"):
+        with pytest.raises(TimeoutError, match="second upsert timed out"):
             run_import_verify(bundle, settings)
     assert batch_sizes == [128, 1]
-    partial_ids = set(expected_ids[:128])
-    assert point_ids(qdrant, "atlas_b") == partial_ids
+    stored_ids = set(expected_ids if final_write_completed else expected_ids[:128])
+    assert point_ids(qdrant, "atlas_b") == stored_ids
     assert not (bundle / "job-import.json").exists()
     with pytest.raises(ValueError, match="has not passed import/verify"):
         activate(releases, bundle)
     assert active_release(releases) == Path(first["release"])
     assert_atlas_passage("Atlas approval is pending.")
 
-    with pytest.raises(ValueError, match="existing points are preserved"):
-        run_import_verify(bundle, settings)
-    assert point_ids(qdrant, "atlas_b") == partial_ids
-    assert not (bundle / "job-import.json").exists()
-    assert_atlas_passage("Atlas approval is pending.")
+    if not final_write_completed:
+        with pytest.raises(ValueError, match="existing points are preserved"):
+            run_import_verify(bundle, settings)
+        assert point_ids(qdrant, "atlas_b") == stored_ids
+        assert not (bundle / "job-import.json").exists()
+        assert_atlas_passage("Atlas approval is pending.")
 
-    # Reset only the disposable, inactive collection in this in-memory fixture.
-    qdrant.delete_collection("atlas_b")
+        # Reset only the disposable, inactive collection in this in-memory fixture.
+        qdrant.delete_collection("atlas_b")
     run_import_verify(bundle, settings)
     assert point_ids(qdrant, "atlas_b") == set(expected_ids)
+    receipt = json.loads((bundle / "job-import.json").read_text())
+    assert receipt["stage"] == "import-verify"
+    assert receipt["collection"] == "atlas_b"
     assert qdrant.count("atlas_b", exact=True).count == 129
     assert_atlas_passage("Atlas approval is pending.")
     activate(releases, bundle)

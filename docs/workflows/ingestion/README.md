@@ -174,6 +174,17 @@ NORA_PYTHON="$(command -v python)" scripts/docker_acceptance.sh
 
 The first checks conversion against a synthetic DOCX. The second builds and runs an isolated Docker project with a deterministic BGE double, exercises the four-job launcher, search/read and agent answer across MCP, and exercises its existing test-only rollback path before cleaning up its own resources. Neither establishes current production quality or live GCS cutover.
 
+## Retry after an import timeout
+
+Keep A active while checking the inactive candidate B. With the original writer stopped, compare B’s stored point IDs with the exact IDs in the prepared bundle. Both synthetic cases below produced the same timeout and left B without a new import receipt.
+
+| Observed inventory in B | Result of retrying the same bundle | Before activation |
+| --- | --- | --- |
+| First 128 of 129 expected IDs | The importer rejected the partial inventory and preserved all 128 points. In the fixture, recreating the disposable inactive B collection allowed a full import. | Confirm successful import and verification of the complete bundle and a fresh receipt for B. |
+| All 129 expected IDs | Import and verification succeeded in the same collection. B still had exactly 129 points and the importer wrote the receipt. | Check the fresh receipt for B and keep A serving until explicit activation. |
+
+After activation, search for the changed passage and read the returned document. The [local test and command](../../evaluation/VALIDATION.md#partial-import-and-retry) cover both outcomes.
+
 ## Incremental behavior still to complete
 
 Identical imports and additive assembly are supported. A [local partial-import test](../../evaluation/VALIDATION.md#partial-import-and-retry) shows that a retry rejects an incomplete point inventory. Recreating the disposable inactive collection allowed a full import of the same bundle before explicit activation. Replacement/deletion of source documents and concurrent writers remain unverified. A changed point inventory needs a new collection without overwriting the running index. A full rebuild handles a complete desired dataset; it does not establish resumability or safe concurrent writes. See [deployment evidence](../../setup/private-deployment/STATUS.md) for dated live results.

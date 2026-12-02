@@ -53,7 +53,9 @@ Run from the repository root in the configured Python environment:
 PYTHONPATH=src python -m pytest -q tests/test_jobs.py::test_partial_import_retry_and_activation
 ```
 
-Expected result: one passing test. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. It exercises a known interruption before the second write. Transport timeouts with an unknown write outcome and live deployment recovery remain untested.
+The second case executes the final upsert before raising the same client-side timeout. B already held all 129 expected IDs, but the import receipt was absent and activation was rejected. Search and read returned A. Re-importing the same bundle into B succeeded, wrote the verification receipt and left exactly 129 points. Search and read returned A until explicit activation, then returned the revised passage from B.
+
+Expected result: two passing cases. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. The timeout is injected on either side of the final write. Network transport and live deployment recovery were outside this check. See the [operator decision table](../workflows/ingestion/README.md#retry-after-an-import-timeout).
 
 ## Rollback, integrity and assembly conflicts
 
