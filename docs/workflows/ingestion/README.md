@@ -176,12 +176,13 @@ The first checks conversion against a synthetic DOCX. The second builds and runs
 
 ## Retry after an import timeout
 
-Keep A active while checking the inactive candidate B. With the original writer stopped, compare B’s stored point IDs with the exact IDs in the prepared bundle. Both synthetic cases below produced the same timeout and left B without a new import receipt.
+Keep A active while checking the inactive candidate B. With the original writer stopped, compare B’s stored point IDs with the exact IDs in the prepared bundle. The fixtures cover a timeout before or after the final write and a partial collection containing an unrelated ID.
 
 | Observed inventory in B | Result of retrying the same bundle | Before activation |
 | --- | --- | --- |
 | First 128 of 129 expected IDs | The importer rejected the partial inventory and preserved all 128 points. In the fixture, recreating the disposable inactive B collection allowed a full import. | Confirm successful import and verification of the complete bundle and a fresh receipt for B. |
 | All 129 expected IDs | Import and verification succeeded in the same collection. B still had exactly 129 points and the importer wrote the receipt. | Check the fresh receipt for B and keep A serving until explicit activation. |
+| 129 stored IDs, one missing and one unexpected | Retry rejected the inventory and preserved all 129 stored IDs. B had no import receipt, and search and read continued to return A. | Keep A active and reconcile the collection with the prepared bundle. |
 
 From the repository root in the configured Harness Python environment, replace the example path with B’s prepared directory. Use the Qdrant connection settings for that release. This command validates the local bundle, reads its collection name from coverage and scrolls only point IDs from Qdrant.
 

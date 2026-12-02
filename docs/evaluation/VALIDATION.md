@@ -55,7 +55,9 @@ PYTHONPATH=src python -m pytest -q tests/test_jobs.py::test_partial_import_retry
 
 The second case executes the final upsert before raising the same client-side timeout. B already held all 129 expected IDs, but the import receipt was absent and activation was rejected. Search and read returned A. Re-importing the same bundle into B succeeded, wrote the verification receipt and left exactly 129 points. Search and read returned A until explicit activation, then returned the revised passage from B.
 
-Expected result: two passing cases. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. The timeout is injected on either side of the final write. Network transport and live deployment recovery were outside this check. See the [operator decision table](../workflows/ingestion/README.md#retry-after-an-import-timeout).
+A third case inserted an unrelated ID into the partial collection, bringing its count to 129. Retry rejected the mismatched inventory and preserved the exact set of stored IDs. B had no import receipt, A remained active, and search and read returned the original passage. Each case executes the Python example from the operator guide with a client exposing only scroll and close and checks its exact output.
+
+Expected result: three passing cases. The fixture uses in-memory Qdrant, a deterministic encoder and a local release pointer. The timeout is injected on either side of the final write. Network transport and live deployment recovery were outside this check. See the [operator decision table](../workflows/ingestion/README.md#retry-after-an-import-timeout).
 
 ## Rollback, integrity and assembly conflicts
 

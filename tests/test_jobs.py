@@ -1,8 +1,12 @@
 """Tests for the manual ingestion job pipeline, release activation and rollback."""
 
 import json
+import re
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from doubles import DeterministicEncoderDouble as DeterministicEncoder
@@ -913,9 +917,37 @@ def test_publisher_gcs_client_rejects_missing_credential_file(tmp_path):
         _publisher_gcs_client(settings)
 
 
-@pytest.mark.parametrize("final_write_completed", [False, True], ids=["before-write", "lost-ack"])
+def check_documented_inventory(bundle, client, expected_output, monkeypatch, capsys):
+    guide = Path(__file__).resolve().parents[1] / "docs/workflows/ingestion/README.md"
+    section = (
+        guide.read_text().split("## Retry after an import timeout\n", 1)[1].split("\n## ", 1)[0]
+    )
+    command = re.search(
+        r"```bash\nPYTHONPATH=src python - /path/to/release-B/prepared <<'PYTHON'\n(.*?)\nPYTHON\n```",
+        section,
+        re.DOTALL,
+    )
+    assert command is not None
+    assert expected_output in section.splitlines()
+    reader = SimpleNamespace(scroll=client.scroll, close=Mock())
+    with monkeypatch.context() as patch:
+        patch.setattr("nora.indexing.connect", lambda settings: reader)
+        patch.setattr(sys, "argv", ["-", str(bundle)])
+        exec(compile(command[1], str(guide), "exec"), {})
+    assert capsys.readouterr().out == expected_output + "\n"
+    reader.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("inventory", "expected_output"),
+    [
+        ("before-write", "expected=129 stored=128 missing=1 unexpected=0"),
+        ("lost-ack", "expected=129 stored=129 missing=0 unexpected=0"),
+        ("unexpected-id", "expected=129 stored=129 missing=1 unexpected=1"),
+    ],
+)
 def test_partial_import_retry_and_activation(
-    tmp_path, encoder, qdrant, monkeypatch, final_write_completed
+    tmp_path, encoder, qdrant, monkeypatch, capsys, inventory, expected_output
 ):
     from nora.indexing import load_bundle, point_ids
 
@@ -949,7 +981,7 @@ def test_partial_import_retry_and_activation(
     def fail_second_batch(collection, *, points, wait):
         batch_sizes.append(len(points))
         if len(batch_sizes) == 2:
-            if final_write_completed:
+            if inventory == "lost-ack":
                 upsert(collection, points=points, wait=wait)
             raise TimeoutError("second upsert timed out")
         return upsert(collection, points=points, wait=wait)
@@ -959,7 +991,15 @@ def test_partial_import_retry_and_activation(
         with pytest.raises(TimeoutError, match="second upsert timed out"):
             run_import_verify(bundle, settings)
     assert batch_sizes == [128, 1]
-    stored_ids = set(expected_ids if final_write_completed else expected_ids[:128])
+    stored_ids = set(expected_ids if inventory == "lost-ack" else expected_ids[:128])
+    if inventory == "unexpected-id":
+        # Insert an unrelated integer point ID into the inactive fixture collection.
+        from qdrant_client.models import PointStruct
+
+        record = qdrant.retrieve("atlas_b", [expected_ids[0]], with_vectors=True)[0]
+        upsert("atlas_b", points=[PointStruct(id=1, vector=record.vector, payload=record.payload)])
+        stored_ids.add("1")
+    check_documented_inventory(bundle, qdrant, expected_output, monkeypatch, capsys)
     assert point_ids(qdrant, "atlas_b") == stored_ids
     assert not (bundle / "job-import.json").exists()
     with pytest.raises(ValueError, match="has not passed import/verify"):
@@ -967,11 +1007,12 @@ def test_partial_import_retry_and_activation(
     assert active_release(releases) == Path(first["release"])
     assert_atlas_passage("Atlas approval is pending.")
 
-    if not final_write_completed:
+    if inventory != "lost-ack":
         with pytest.raises(ValueError, match="existing points are preserved"):
             run_import_verify(bundle, settings)
         assert point_ids(qdrant, "atlas_b") == stored_ids
         assert not (bundle / "job-import.json").exists()
+        assert active_release(releases) == Path(first["release"])
         assert_atlas_passage("Atlas approval is pending.")
 
         # Reset only the disposable, inactive collection in this in-memory fixture.
