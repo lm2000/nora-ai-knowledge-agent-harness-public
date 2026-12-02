@@ -183,6 +183,37 @@ Keep A active while checking the inactive candidate B. With the original writer 
 | First 128 of 129 expected IDs | The importer rejected the partial inventory and preserved all 128 points. In the fixture, recreating the disposable inactive B collection allowed a full import. | Confirm successful import and verification of the complete bundle and a fresh receipt for B. |
 | All 129 expected IDs | Import and verification succeeded in the same collection. B still had exactly 129 points and the importer wrote the receipt. | Check the fresh receipt for B and keep A serving until explicit activation. |
 
+From the repository root in the configured Harness Python environment, replace the example path with B’s prepared directory. Use the Qdrant connection settings for that release. This command validates the local bundle, reads its collection name from coverage and scrolls only point IDs from Qdrant.
+
+```bash
+PYTHONPATH=src python - /path/to/release-B/prepared <<'PYTHON'
+import sys
+from contextlib import closing
+from pathlib import Path
+
+from nora.config import Settings
+from nora.indexing import connect, load_bundle, point_ids
+
+coverage, rows, _ = load_bundle(Path(sys.argv[1]))
+collection = coverage["qdrant_collection"]
+expected = {row["chunk_id"] for row in rows}
+with closing(connect(Settings.from_env())) as client:
+    stored = point_ids(client, collection)
+print(f"expected={len(expected)} stored={len(stored)} "
+      f"missing={len(expected - stored)} unexpected={len(stored - expected)}")
+PYTHON
+```
+
+Example outputs for the 129-point fixture:
+
+```text
+expected=129 stored=128 missing=1 unexpected=0
+expected=129 stored=129 missing=0 unexpected=0
+expected=129 stored=129 missing=1 unexpected=1
+```
+
+In the third case the counts match but one stored ID belongs to a different inventory. Keep A active and reconcile the target collection and bundle before retrying. Even a complete ID match still requires the import/verify receipt before activation.
+
 After activation, search for the changed passage and read the returned document. The [local test and command](../../evaluation/VALIDATION.md#partial-import-and-retry) cover both outcomes.
 
 ## Incremental behavior still to complete
