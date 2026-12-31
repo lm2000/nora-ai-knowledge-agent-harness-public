@@ -4,8 +4,9 @@
 
 Model routing selects an inference route for a task or subtask. For example,
 a comparison can require a higher quality tier than a saved-fact question.
-The AI Coordinator plans and delegates the work; model selection meets the
-required quality tier, then compares configured cost and latency assumptions.
+The selector first looks for models that meet the requested tier and tags.
+If none qualify, it ranks the remaining viable models. In the “Debug Atlas
+code” example below, the selected model lacks the requested coding tag.
 
 ![The AI Coordinator selects model routes separately from workflow orchestration.](../architecture/diagrams/model-routing.gif)
 

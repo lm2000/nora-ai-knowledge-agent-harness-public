@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Architecture](../architecture/architecture-concept.md) · [Coordination](../setup/containers/coordination.md)
 
-The AI Coordinator plans work, selects a workflow, delegates bounded subagents,
+In the target design, the AI Coordinator selects a workflow, delegates bounded subagents,
 chooses model routes and combines their results. Deep Agents/LangGraph provides
 the execution foundation inside the Coordination service. For example, answer
 an Atlas release question from saved sources, then review its handover briefing
