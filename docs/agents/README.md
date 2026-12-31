@@ -63,6 +63,8 @@ system message and retrieved evidence/draft. It never enters graph state or
 checkpoints. The selector ignores it when identifying the user question;
 context bounds count its characters without counting it as a genuine user turn.
 
+Call-count limits alone do not impose a monetary spending cap or verify provider billing.
+
 ### Scoped preparation checks
 
 The [answer guidance](../../src/nora/assistant.py) and
